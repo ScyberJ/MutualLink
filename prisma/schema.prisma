@@ -1,0 +1,113 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  password  String
+  name      String?
+  role      String   @default("CUSTOMER") // CUSTOMER, AGENT, ADMIN
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  image     String?
+  
+  // Email verification
+  emailVerified Boolean @default(false)
+  verificationToken String?
+  verificationTokenExpires DateTime?
+  
+  // Password reset
+  resetToken String?
+  resetTokenExpires DateTime?
+  
+  // Multi-Factor Authentication
+  mfaEnabled Boolean @default(false)
+  mfaSecret String?
+  mfaBackupCodes String? // JSON array of backup codes
+  
+  // Relations
+  journeys  Journey[]
+  logs      AuditLog[]
+  conversations Conversation[]
+  notifications Notification[]
+}
+
+model Conversation {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id])
+  title     String    @default("New Chat")
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  messages  Message[]
+}
+
+model Message {
+  id             String       @id @default(cuid())
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  role           String       // user, model
+  content        String
+  createdAt      DateTime     @default(now())
+}
+
+model Journey {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  type      String   // UNIT_TRUST, UPDATE_DETAILS
+  status    String   @default("IN_PROGRESS") // IN_PROGRESS, COMPLETED, ABANDONED
+  step      Int      @default(0)
+  data      String   // JSON string of collected data
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id])
+  action    String
+  details   String?
+  severity  String   @default("INFO") // INFO, WARNING, DANGER
+  ip        String?
+  createdAt DateTime @default(now())
+}
+
+model HandoffRequest {
+  id            String   @id @default(cuid())
+  userId        String
+  topic         String
+  contactMethod String   // phone, email
+  message       String
+  status        String   @default("new") // new, in_progress, completed
+  createdAt     DateTime @default(now())
+  completedAt   DateTime?
+}
+
+model SecurityLog {
+  id        String   @id @default(cuid())
+  eventType String   // pii_detected, blocked_response, failed_login
+  severity  String   // low, medium, high
+  userId    String?
+  metadata  String   // JSON string
+  timestamp DateTime @default(now())
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  type      String   // info, success, warning, error
+  title     String
+  message   String
+  read      Boolean  @default(false)
+  link      String?
+  createdAt DateTime @default(now())
+}

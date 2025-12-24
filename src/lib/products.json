@@ -1,0 +1,33 @@
+[
+    {
+        "name": "Unit Trusts",
+        "description": "Start from N$100. Low-cost, diversified investment. Suitable for medium/long-term.",
+        "min_investment": "N$100",
+        "category": "Investment"
+    },
+    {
+        "name": "MAX Investments",
+        "description": "Flexible, customizable investment plan. Adapts to your life stage and goals.",
+        "category": "Investment"
+    },
+    {
+        "name": "General Investment Plans",
+        "description": "Broad range of investment vehicles for general wealth accumulation.",
+        "category": "Investment"
+    },
+    {
+        "name": "Life Insurance & Savings",
+        "description": "Protect your family's future and save for specific goals.",
+        "category": "Insurance"
+    },
+    {
+        "name": "Home & Car Insurance",
+        "description": "Comprehensive cover for your assets.",
+        "category": "Insurance"
+    },
+    {
+        "name": "Travel Insurance",
+        "description": "Cover for medical emergencies and cancellations while traveling.",
+        "category": "Insurance"
+    }
+]
